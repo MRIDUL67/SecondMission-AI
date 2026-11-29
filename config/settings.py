@@ -12,38 +12,102 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load environment variables from .env
+# Load environment variables from .env (local development)
 load_dotenv(BASE_DIR / '.env')
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+def _normalize_host(value: str) -> str:
+    """
+    Clean a host or URL string for use in ALLOWED_HOSTS.
+
+    Strips: scheme (https://, http://), trailing paths, backslashes
+    (Vercel sometimes provides regex-escaped hostnames like
+    'example\\.vercel.app'), surrounding quotes, and whitespace.
+    """
+    cleaned = value.strip().strip('"').strip("'")
+    # Remove URL scheme if present
+    for prefix in ('https://', 'http://'):
+        if cleaned.startswith(prefix):
+            cleaned = cleaned[len(prefix):]
+    # Take only the hostname (drop any path), remove backslashes, trim
+    return cleaned.split('/')[0].replace('\\', '').strip()
+
+
+IS_VERCEL = bool(os.getenv('VERCEL') or os.getenv('VERCEL_ENV'))
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv(
-    'DJANGO_SECRET_KEY',
-    'django-insecure-8h9%mt0b+tz%8kd=pi4a*uh!+swaq*_*$rot5cy7iso$_n*d$c',
-)
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or os.getenv('SECRET_KEY')
+if not SECRET_KEY:
+    if IS_VERCEL:
+        raise ImproperlyConfigured(
+            'DJANGO_SECRET_KEY (or SECRET_KEY) environment variable must be set on Vercel.'
+        )
+    # Local development fallback only; never used in Vercel production
+    SECRET_KEY = 'django-insecure-8h9%mt0b+tz%8kd=pi4a*uh!+swaq*_*$rot5cy7iso$_n*d$c'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
+# Defaults to False; enable DEBUG=True only via explicit local DJANGO_DEBUG setting.
+DEBUG = (
+    not IS_VERCEL
+    and os.getenv('DJANGO_DEBUG', 'False').lower() in ('true', '1', 'yes')
+)
 
-_base_allowed_hosts = [
+_local_hosts = ['127.0.0.1', 'localhost']
+_static_production_hosts = [
     'second-mission-ai.vercel.app',
-    '127.0.0.1',
-    'localhost',
+    'second-mission-t6lhhaoxr-mriduls-projects-d8203516.vercel.app',
 ]
-_extra_allowed_hosts = [
-    host.strip()
+_vercel_env_hosts = [
+    _normalize_host(os.getenv(var, ''))
+    for var in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL')
+    if os.getenv(var, '').strip()
+]
+_extra_env_hosts = [
+    _normalize_host(host)
     for host in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',')
     if host.strip() and host.strip() != '*'
 ]
-ALLOWED_HOSTS = list(dict.fromkeys([*_base_allowed_hosts, *_extra_allowed_hosts]))
+
+ALLOWED_HOSTS = list(
+    dict.fromkeys(
+        host
+        for host in [*_static_production_hosts, *_vercel_env_hosts, *_extra_env_hosts, *_local_hosts]
+        if host and host != '*'
+    )
+)
+
+_https_hosts = [host for host in ALLOWED_HOSTS if host not in _local_hosts]
+_extra_csrf_origins = [
+    origin.strip().rstrip('/')
+    for origin in os.getenv('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+CSRF_TRUSTED_ORIGINS = list(
+    dict.fromkeys(
+        [*(f'https://{host}' for host in _https_hosts), *_extra_csrf_origins]
+    )
+)
+
+if IS_VERCEL or not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+# --- Configuration validation (prints hostnames only, never secrets) ---
+_bad_hosts = [h for h in ALLOWED_HOSTS if '\\' in h]
+if _bad_hosts:
+    raise ImproperlyConfigured(
+        f'ALLOWED_HOSTS contains backslash-escaped hostnames: {_bad_hosts}'
+    )
+# Log sanitized hosts to Vercel build logs for debugging
+print(f'[SecondMission] ALLOWED_HOSTS = {ALLOWED_HOSTS}')
+print(f'[SecondMission] CSRF_TRUSTED_ORIGINS = {CSRF_TRUSTED_ORIGINS}')
 
 
 # Application definition
