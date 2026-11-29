@@ -164,10 +164,7 @@ if _bad_hosts:
     )
 
 # Safe diagnostic output: hostname information only
-print(f"[SecondMission] IS_VERCEL = {IS_VERCEL}")
-print(f"[SecondMission] DEBUG = {DEBUG}")
-print(f"[SecondMission] ALLOWED_HOSTS = {ALLOWED_HOSTS}")
-print(f"[SecondMission] CSRF_TRUSTED_ORIGINS = {CSRF_TRUSTED_ORIGINS}")
+
 
 # =========================================================
 # APPLICATIONS
