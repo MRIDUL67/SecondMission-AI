@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Career Reports — SecondMission AI{% endblock %}
+
+{% block content %}
+<section class="section-compact">
+  <div class="container">
+    <div class="dashboard-header">
+      <div class="dashboard-intro">
+        <span class="eyebrow">Report Archive</span>
+        <h1 class="section-title">Saved Career Translations</h1>
+        <p class="section-subtitle">
+          Reopen previously generated skill translations and career roadmaps stored in your workspace.
+        </p>
+      </div>
+      <div class="dashboard-actions">
+        <a href="{% url 'translate_experience' %}" class="btn btn-primary">
+          + New Translation
+        </a>
+      </div>
+    </div>
+
+    {% if translations %}
+      <div class="grid-2">
+        {% for item in translations %}
+          <article class="card card-hover history-card">
+            <div class="history-card-top">
+              <h2 class="card-title">
+                {{ item.result_data.profile_headline|default:"Veteran Career Translation" }}
+              </h2>
+              <span class="pill">{{ item.created_at|date:"M d, Y" }}</span>
+            </div>
+            <p class="card-text">
+              {{ item.experience_summary|truncatechars:160 }}
+            </p>
+            <div class="meta-strip">
+              {% if item.years_of_experience is not None %}
+                <span class="pill pill-cyan">{{ item.years_of_experience }} yrs</span>
+              {% endif %}
+              {% if item.preferred_industry %}
+                <span class="pill pill-blue">{{ item.preferred_industry }}</span>
+              {% endif %}
+              <span class="pill">{{ item.result_data.career_matches|length|default:0 }} Career Matches</span>
+            </div>
+            <div class="history-card-actions">
+              <a href="{% url 'translation_results' item.pk %}" class="btn btn-ghost btn-sm">
+                Open Results Dashboard →
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+        </div>
+        <h2 class="card-title">No Saved Career Reports Yet</h2>
+        <p class="card-text empty-state-desc">
+          Submit a non-sensitive military experience profile to generate your first AI skill translation.
+        </p>
+        <a href="{% url 'translate_experience' %}" class="btn btn-primary">
+          Start Your Journey →
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

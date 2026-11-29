@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SecondMission AI — Your Experience. Your Next Mission.{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="navbar" id="site-navbar">
+    <div class="container navbar-inner">
+      <a href="{% url 'home' %}" class="brand">
+        <span class="brand-mark" aria-hidden="true">SM</span>
+        <span class="brand-text">
+          <span class="brand-name">SecondMission AI</span>
+          <span class="brand-tag">Your Experience. Your Next Mission.</span>
+        </span>
+      </a>
+
+      <button
+        id="nav-toggle"
+        class="nav-toggle"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-controls="nav-links"
+        aria-expanded="false"
+      >
+        <span class="hamburger-box" aria-hidden="true">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </span>
+        <span class="nav-toggle-label">Menu</span>
+      </button>
+
+      <nav id="nav-links" class="nav-links" aria-label="Primary navigation">
+        <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+          Overview
+        </a>
+        <a href="{% url 'translate_experience' %}" class="nav-link {% if request.resolver_match.url_name == 'translate_experience' %}active{% endif %}">
+          Skill Translator
+        </a>
+        <a href="{% url 'translation_history' %}" class="nav-link {% if request.resolver_match.url_name == 'translation_history' %}active{% endif %}">
+          Saved Reports
+        </a>
+        <a href="{% url 'translate_experience' %}" class="btn btn-primary btn-sm nav-cta">
+          Start Your Journey
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong class="footer-brand">SecondMission AI</strong> — Your Experience. Your Next Mission.
+      </div>
+      <div>
+        Built for military-to-civilian career transition. Non-sensitive inputs only.
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

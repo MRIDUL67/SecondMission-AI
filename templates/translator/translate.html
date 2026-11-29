@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Experience Input — SecondMission AI{% endblock %}
+
+{% block content %}
+<section class="section-compact">
+  <div class="container form-shell">
+    <div class="section-header section-header-tight">
+      <span class="eyebrow">Step 1 of 2 • Veteran Experience Intake</span>
+      <h1 class="section-title">Translate Your Experience</h1>
+      <p class="section-subtitle">
+        Describe your service background in general, civilian-friendly terms. Gemini AI will map your
+        strengths to civilian skills, career paths, and a tailored transition plan.
+      </p>
+    </div>
+
+    <div class="alert alert-warning" role="alert">
+      <span class="alert-icon" aria-hidden="true">⚠</span>
+      <div>
+        <strong>Operational Security Reminder</strong>
+        <p>
+          Never enter classified, sensitive or operational military information. Keep descriptions
+          high-level (e.g., team size, logistics, training, maintenance, or general technical duties).
+        </p>
+      </div>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-error" role="alert">
+          <span class="alert-icon" aria-hidden="true">!</span>
+          <div>
+            <strong>Translation Error</strong>
+            <p>{{ message }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="sample-bar">
+      <span class="sample-bar-label">Quick Demo Profiles (Non-Sensitive):</span>
+      <div class="sample-bar-buttons">
+        <button type="button" class="btn btn-secondary btn-sm" data-sample-profile="logistics">
+          Logistics Lead
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-sample-profile="tech">
+          IT &amp; Network Tech
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-sample-profile="aviation">
+          Aviation Maintenance
+        </button>
+      </div>
+    </div>
+
+    <form id="translate-form" method="post" class="card">
+      {% csrf_token %}
+
+      {% if form.errors and not form.non_field_errors %}
+        <div class="alert alert-error" role="alert">
+          <span class="alert-icon" aria-hidden="true">!</span>
+          <div>
+            <strong>Please review the highlighted fields below</strong>
+            <p>Required fields need valid non-sensitive details before generating your report.</p>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" role="alert">
+          <span class="alert-icon" aria-hidden="true">!</span>
+          <div>{{ form.non_field_errors }}</div>
+        </div>
+      {% endif %}
+
+      <div class="form-grid">
+        <div class="field-group {% if form.experience_summary.errors %}has-error{% endif %}">
+          <label for="{{ form.experience_summary.id_for_label }}" class="field-label">
+            {{ form.experience_summary.label }} <span class="field-required">*</span>
+          </label>
+          {{ form.experience_summary }}
+          <span class="field-help">{{ form.experience_summary.help_text }}</span>
+          {% if form.experience_summary.errors %}
+            <div class="field-errors" role="alert">{{ form.experience_summary.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <div class="field-group {% if form.responsibilities.errors %}has-error{% endif %}">
+          <label for="{{ form.responsibilities.id_for_label }}" class="field-label">
+            {{ form.responsibilities.label }} <span class="field-required">*</span>
+          </label>
+          {{ form.responsibilities }}
+          <span class="field-help">{{ form.responsibilities.help_text }}</span>
+          {% if form.responsibilities.errors %}
+            <div class="field-errors" role="alert">{{ form.responsibilities.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <div class="field-group {% if form.identified_skills.errors %}has-error{% endif %}">
+          <label for="{{ form.identified_skills.id_for_label }}" class="field-label">
+            {{ form.identified_skills.label }}
+          </label>
+          {{ form.identified_skills }}
+          <span class="field-help">{{ form.identified_skills.help_text }}</span>
+          {% if form.identified_skills.errors %}
+            <div class="field-errors" role="alert">{{ form.identified_skills.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-row-2">
+          <div class="field-group {% if form.years_of_experience.errors %}has-error{% endif %}">
+            <label for="{{ form.years_of_experience.id_for_label }}" class="field-label">
+              {{ form.years_of_experience.label }}
+            </label>
+            {{ form.years_of_experience }}
+            {% if form.years_of_experience.errors %}
+              <div class="field-errors" role="alert">{{ form.years_of_experience.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+
+          <div class="field-group {% if form.preferred_industry.errors %}has-error{% endif %}">
+            <label for="{{ form.preferred_industry.id_for_label }}" class="field-label">
+              {{ form.preferred_industry.label }}
+            </label>
+            {{ form.preferred_industry }}
+            <datalist id="industry-suggestions">
+              {% for industry in industry_suggestions %}
+                <option value="{{ industry }}"></option>
+              {% endfor %}
+            </datalist>
+            {% if form.preferred_industry.errors %}
+              <div class="field-errors" role="alert">{{ form.preferred_industry.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a href="{% url 'home' %}" class="btn btn-secondary">← Back to Overview</a>
+          <button id="submit-translate-btn" type="submit" class="btn btn-primary">
+            Generate Career Translation →
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<div id="loading-overlay" class="loading-overlay" aria-live="polite">
+  <div class="card loading-card">
+    <div class="spinner" aria-hidden="true"></div>
+    <h2 class="loading-title">Translating Your Experience</h2>
+    <p class="card-text">
+      SecondMission AI is mapping your skills, civilian career options, and transition roadmap...
+    </p>
+  </div>
+</div>
+{% endblock %}

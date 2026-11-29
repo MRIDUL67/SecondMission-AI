@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Career Translation Dashboard — SecondMission AI{% endblock %}
+
+{% block content %}
+<section class="section-compact">
+  <div class="container">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header fade-up">
+      <div class="dashboard-intro">
+        <span class="eyebrow">SecondMission AI • Career Intelligence Report</span>
+        <h1 class="section-title dashboard-title">
+          {{ result.profile_headline|default:"Your Civilian Career Translation" }}
+        </h1>
+        <p class="section-subtitle">
+          {{ result.executive_summary }}
+        </p>
+        <div class="meta-strip">
+          {% if translation.years_of_experience is not None %}
+            <span class="pill pill-cyan">{{ translation.years_of_experience }} Years Experience</span>
+          {% endif %}
+          {% if translation.preferred_industry %}
+            <span class="pill pill-blue">Target Industry: {{ translation.preferred_industry }}</span>
+          {% endif %}
+          <span class="pill">Generated {{ translation.created_at|date:"M d, Y • H:i" }}</span>
+        </div>
+      </div>
+
+      <div class="dashboard-actions no-print">
+        <button type="button" class="btn btn-primary" onclick="window.print()">
+          Print / Export Career Report
+        </button>
+        <a href="{% url 'translate_experience' %}" class="btn btn-secondary">
+          New Translation
+        </a>
+      </div>
+    </div>
+
+    <!-- Summary KPIs -->
+    <div class="kpi-grid fade-up">
+      <div class="card kpi-card">
+        <div class="kpi-value">{{ translated_skills|length }}</div>
+        <div class="kpi-label">Translated Civilian Skills</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-value">{{ career_matches|length }}</div>
+        <div class="kpi-label">Recommended Career Paths</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-value">{{ skill_gap.existing_transferable_skills|length|default:0 }}</div>
+        <div class="kpi-label">Transferable Strengths</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-value">{{ skill_gap.recommended_next_steps|length|default:0 }}</div>
+        <div class="kpi-label">Actionable Next Steps</div>
+      </div>
+    </div>
+
+    <!-- Section 1: AI Skill Translation -->
+    <section class="dashboard-section fade-up">
+      <div class="dashboard-section-head">
+        <div>
+          <span class="eyebrow">Competency Mapping</span>
+          <h2>AI Skill Translation</h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        {% for skill in translated_skills %}
+          <article class="card card-hover skill-card">
+            <h3 class="card-title skill-card-title">{{ skill.skill_name }}</h3>
+
+            <div>
+              <div class="skill-block-label">Explanation</div>
+              <p class="card-text">{{ skill.explanation }}</p>
+            </div>
+
+            <div>
+              <div class="skill-block-label">Civilian Relevance</div>
+              <p class="card-text">{{ skill.civilian_relevance }}</p>
+            </div>
+
+            <div class="example-box">
+              <div class="example-box-head">
+                <span class="skill-block-label example-label">
+                  How to Describe It Professionally
+                </span>
+                <button
+                  type="button"
+                  class="copy-btn no-print"
+                  data-copy-target="skill-example-{{ forloop.counter }}"
+                >
+                  Copy
+                </button>
+              </div>
+              <p id="skill-example-{{ forloop.counter }}" class="card-text example-text">
+                {{ skill.professional_example }}
+              </p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Section 2: Career Matching -->
+    <section class="dashboard-section fade-up">
+      <div class="dashboard-section-head">
+        <div>
+          <span class="eyebrow">Role Recommendations</span>
+          <h2>Civilian Career Matches</h2>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        {% for career in career_matches %}
+          <article class="card card-hover career-card">
+            <div class="career-top">
+              <h3 class="card-title">{{ career.career_title }}</h3>
+              <span class="match-badge">{{ career.match_score }}% Fit</span>
+            </div>
+
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-valuenow="{{ career.match_score }}"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-label="{{ career.career_title }} match score"
+            >
+              <div class="progress-fill" style="width: {{ career.match_score }}%;"></div>
+            </div>
+
+            <div>
+              <div class="skill-block-label">Why It Matches</div>
+              <p class="card-text">{{ career.why_it_matches }}</p>
+            </div>
+
+            <div>
+              <div class="skill-block-label">Relevant Transferable Skills</div>
+              <div class="pill-list">
+                {% for item in career.relevant_transferable_skills %}
+                  <span class="pill pill-emerald">{{ item }}</span>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div>
+              <div class="skill-block-label">Potential Industries</div>
+              <div class="pill-list">
+                {% for industry in career.potential_industries %}
+                  <span class="pill pill-blue">{{ industry }}</span>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div>
+              <div class="skill-block-label">Skills That May Need Improvement</div>
+              <ul class="clean-list">
+                {% for gap in career.skills_to_improve %}
+                  <li>{{ gap }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Section 3: Skill Gap Analysis -->
+    <section class="dashboard-section fade-up">
+      <div class="dashboard-section-head">
+        <div>
+          <span class="eyebrow">Readiness &amp; Upskilling Roadmap</span>
+          <h2>Skill Gap Analysis</h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card gap-card-strength">
+          <h3 class="card-title gap-title-strength">Existing Transferable Skills</h3>
+          <div class="pill-list mt-sm">
+            {% for item in skill_gap.existing_transferable_skills %}
+              <span class="pill pill-emerald">{{ item }}</span>
+            {% endfor %}
+          </div>
+        </article>
+
+        <article class="card gap-card-missing">
+          <h3 class="card-title gap-title-missing">Potential Missing Skills</h3>
+          <div class="pill-list mt-sm">
+            {% for item in skill_gap.potential_missing_skills %}
+              <span class="pill pill-amber">{{ item }}</span>
+            {% endfor %}
+          </div>
+        </article>
+
+        <article class="card gap-card-learning">
+          <h3 class="card-title gap-title-learning">Suggested Learning Topics</h3>
+          <ul class="clean-list mt-sm">
+            {% for topic in skill_gap.suggested_learning_topics %}
+              <li>{{ topic }}</li>
+            {% endfor %}
+          </ul>
+        </article>
+
+        <article class="card gap-card-steps">
+          <h3 class="card-title gap-title-steps">Recommended Next Steps</h3>
+          <ol class="roadmap-list mt-sm">
+            {% for step in skill_gap.recommended_next_steps %}
+              <li>{{ step }}</li>
+            {% endfor %}
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <!-- Submitted Experience Reference -->
+    <details class="input-reference">
+      <summary>View Submitted Non-Sensitive Experience Summary</summary>
+      <div class="grid-2 input-ref-grid">
+        <div>
+          <div class="skill-block-label">Experience Summary</div>
+          <p class="card-text">{{ translation.experience_summary }}</p>
+        </div>
+        <div>
+          <div class="skill-block-label">Responsibilities</div>
+          <p class="card-text">{{ translation.responsibilities }}</p>
+        </div>
+        {% if translation.identified_skills %}
+        <div class="input-ref-full">
+          <div class="skill-block-label">Skills Identified by User</div>
+          <p class="card-text">{{ translation.identified_skills }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </details>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}SecondMission AI — Your Experience. Your Next Mission.{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="fade-up">
+      <span class="eyebrow">AI Skill-to-Career Translator • PS08</span>
+      <h1 class="hero-title">
+        Turn Military Leadership Into <span class="text-gradient">Civilian Career Momentum</span>
+      </h1>
+      <p class="hero-tagline">Your Experience. Your Next Mission.</p>
+      <p class="hero-desc">
+        SecondMission AI helps military veterans translate non-sensitive service experience into
+        civilian-ready competencies, tailored career matches, and an actionable skill gap roadmap—without
+        inventing credentials or compromising operational security.
+      </p>
+
+      <div class="hero-actions">
+        <a href="{% url 'translate_experience' %}" class="btn btn-primary">
+          Start Your Journey →
+        </a>
+        <a href="#how-it-works" class="btn btn-secondary">
+          How It Works
+        </a>
+        {% if recent_count > 0 %}
+        <a href="{% url 'translation_history' %}" class="btn btn-ghost">
+          View Saved Reports ({{ recent_count }})
+        </a>
+        {% endif %}
+      </div>
+
+      <div class="hero-trust">
+        <span><i class="dot-cyan"></i> Grounded Strictly in Your Input</span>
+        <span><i class="dot-cyan"></i> 3+ Civilian Career Matches</span>
+        <span><i class="dot-cyan"></i> Printable Career Report</span>
+      </div>
+    </div>
+
+    <div class="card preview-card fade-up">
+      <div class="preview-header">
+        <span>Sample Translation Format</span>
+        <span class="pill pill-cyan">Structured Output</span>
+      </div>
+
+      <div class="preview-flow">
+        <div class="preview-box">
+          <div class="preview-label">Non-Sensitive Veteran Input</div>
+          <p class="card-text">
+            “Coordinated daily logistics readiness for a team, audited inventory compliance,
+            and trained junior members on standard operating procedures.”
+          </p>
+        </div>
+
+        <div class="preview-arrow" aria-hidden="true">↓ Structured Civilian Mapping</div>
+
+        <div class="preview-box preview-box-output">
+          <div class="preview-label preview-label-cyan">Civilian Competency Format</div>
+          <p class="card-text">
+            <strong>Supply Chain Operations &amp; Team Leadership:</strong> Plain-language explanation,
+            employer relevance, and a copy-ready resume statement grounded strictly in your input.
+          </p>
+          <div class="meta-strip">
+            <span class="pill pill-blue">Skill Translation</span>
+            <span class="pill pill-blue">3+ Career Matches</span>
+            <span class="pill pill-emerald">Skill Gap Roadmap</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Why SecondMission AI</span>
+      <h2 class="section-title">Bridge the Military-to-Civilian Language Gap</h2>
+      <p class="section-subtitle">
+        Veterans bring proven execution under pressure, cross-functional leadership, and systems
+        discipline—yet civilian applicant tracking systems and hiring managers often miss military terminology.
+        SecondMission AI converts your real experience into the exact language employers hire for.
+      </p>
+    </div>
+
+    <div class="grid-4">
+      <article class="card card-hover">
+        <div class="step-badge">01</div>
+        <h3 class="card-title">AI Skill Translation</h3>
+        <p class="card-text">
+          Every competency includes a plain-English explanation, civilian relevance, and a ready-to-use
+          professional resume phrasing grounded in your actual background.
+        </p>
+      </article>
+
+      <article class="card card-hover">
+        <div class="step-badge">02</div>
+        <h3 class="card-title">Career Matching</h3>
+        <p class="card-text">
+          Discover at least three tailored civilian roles showing why each fits, transferable skills,
+          hiring industries, and areas to sharpen.
+        </p>
+      </article>
+
+      <article class="card card-hover">
+        <div class="step-badge">03</div>
+        <h3 class="card-title">Skill Gap Analysis</h3>
+        <p class="card-text">
+          See your existing strengths side-by-side with missing civilian terminology, learning topics,
+          and concrete transition next steps.
+        </p>
+      </article>
+
+      <article class="card card-hover">
+        <div class="step-badge">04</div>
+        <h3 class="card-title">OPSEC-First &amp; Exportable</h3>
+        <p class="card-text">
+          Built around non-sensitive inputs only, with one-click print and PDF career report formatting
+          for mentors, recruiters, and career coaches.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="how-it-works" class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">How It Works</span>
+      <h2 class="section-title">From Service Experience to Career Roadmap in Three Steps</h2>
+    </div>
+
+    <div class="grid-3">
+      <article class="card">
+        <div class="step-badge">1</div>
+        <h3 class="card-title">Share Non-Sensitive Experience</h3>
+        <p class="card-text">
+          Enter a high-level summary of your duties, leadership scope, and optional industry preference.
+          Never include classified or operational details.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="step-badge">2</div>
+        <h3 class="card-title">Gemini Translates &amp; Maps Roles</h3>
+        <p class="card-text">
+          Our AI engine extracts transferable competencies without fabricating qualifications, then matches
+          your profile against civilian career paths.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="step-badge">3</div>
+        <h3 class="card-title">Review Dashboard &amp; Export</h3>
+        <p class="card-text">
+          Explore your Results Dashboard, copy resume-ready statements, review your skill gap roadmap,
+          and print or save your complete career report.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="cta-banner">
+      <div>
+        <h2 class="cta-banner-title">Ready to Map Your Next Civilian Role?</h2>
+        <p class="section-subtitle">
+          Translate your leadership, logistics, technical, and operations experience in under a minute.
+        </p>
+      </div>
+      <a href="{% url 'translate_experience' %}" class="btn btn-primary">
+        Start Your Journey →
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}
