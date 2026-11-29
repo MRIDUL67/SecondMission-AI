@@ -33,11 +33,17 @@ SECRET_KEY = os.getenv(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
-    if host.strip()
+_base_allowed_hosts = [
+    'second-mission-ai.vercel.app',
+    '127.0.0.1',
+    'localhost',
 ]
+_extra_allowed_hosts = [
+    host.strip()
+    for host in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',')
+    if host.strip() and host.strip() != '*'
+]
+ALLOWED_HOSTS = list(dict.fromkeys([*_base_allowed_hosts, *_extra_allowed_hosts]))
 
 
 # Application definition
